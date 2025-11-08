@@ -1,0 +1,4 @@
+# mv dotenv.example dotenv.py
+import os
+os.environ["SUPABASE_URL"]="https://nope.supabase.co"
+os.environ["SUPABASE_KEY"]="nope"
