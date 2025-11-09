@@ -96,10 +96,16 @@ async def check_auth(request: Request, uid: Annotated[int, Form()], password: An
     # TODO: implementar uma página de erro explicando para o usuário que ele deve usar um gerênciador de senhas, pois é impossível recuperar as senhas nesse site.
     return RedirectResponse("https://www.techtarget.com/searchSecurity/definition/password-manager", status_code=302)
 
-
+@app.get("/logout")
+async def logout(request: Request):
+    request.uid = ""
+    rr = RedirectResponse("/", status_code=302)
+    rr.set_cookie(key="session_token", value="")
+    rr.set_cookie(key="uid", value="")
+    return rr
 
 @app.post("/api/signup")
-async def check_auth(uid: Annotated[int, Form()], password: Annotated[str, Form()]):
+async def sign_up_user(uid: Annotated[int, Form()], password: Annotated[str, Form()]):
     spb = dbquery.supabase
     res = auth.set_user_pw(spb, uid, password)
 
