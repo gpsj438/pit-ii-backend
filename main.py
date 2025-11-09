@@ -11,7 +11,7 @@ import logging
 import dotenv
 
 
-app = FastAPI()
+app = FastAPI(openapi_url=None)
 
 origins = [
     "https://*.gpsj.me",
