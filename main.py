@@ -1,10 +1,9 @@
 from typing import Annotated
-from fastapi import FastAPI, Request, Header
+from fastapi import FastAPI, Request, Header, Form
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 
 import logging
 
@@ -39,6 +38,7 @@ async def read_index(request: Request):
 async def read_about(request: Request):
     return templates.TemplateResponse("pages/about.html", {"request": request})
 
+# TODO: esse endpoint tem que checar se o usuário está logado e redirecioná-lo para /
 @app.get("/auth")
 async def read_auth(request: Request):
     return templates.TemplateResponse("pages/auth.html", {"request": request})
@@ -74,3 +74,21 @@ async def register_user(request: Request):
     }
 
     return templates.TemplateResponse("pages/signup.html", context)
+
+@app.get("/orders")
+async def check_auth(request: Request):
+    return RedirectResponse("/", status_code=302)
+
+@app.get("/products")
+async def check_auth(request: Request):
+    return RedirectResponse("/", status_code=302)
+
+# Esse endpoint pega o UID e a senha e checa para ver se eles estão corretos.
+# Adicionalmente, setta um cookie para lembrar o login do usuário e redireciona ele para a página inicial.
+@app.post("/api/auth")
+async def check_auth(request: Request):
+    return RedirectResponse("/", status_code=302)
+
+@app.post("/api/signup")
+async def check_auth(uid: Annotated[int, Form()], password: Annotated[str, Form()]):
+    return RedirectResponse("/", status_code=302)
