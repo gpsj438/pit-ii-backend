@@ -1,11 +1,12 @@
 from typing import Annotated
-from fastapi import FastAPI, Request, Header, Form
+from fastapi import FastAPI, Request, Header, Form, Cookie
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
-
 import logging
+import model.connectdb as dbquery
+import model.auth as auth
 
 # não pretendo instalar uma dependencia para algo que eu posso replicar em 3 linhas de python
 import dotenv
@@ -31,11 +32,13 @@ templates = Jinja2Templates(directory="./vanilla/templates")
 app.mount("/static", StaticFiles(directory="./vanilla/"), name="static")
 
 @app.get("/")
-async def read_index(request: Request):
+async def read_index(request: Request, uid: Annotated[str | None, Cookie()] = None):
+    request.uid = uid
     return templates.TemplateResponse("pages/index.html", {"request": request})
 
 @app.get("/about")
-async def read_about(request: Request):
+async def read_about(request: Request, uid: Annotated[str | None, Cookie()] = None):
+    request.uid = uid
     return templates.TemplateResponse("pages/about.html", {"request": request})
 
 # TODO: esse endpoint tem que checar se o usuário está logado e redirecioná-lo para /
@@ -46,21 +49,12 @@ async def read_auth(request: Request):
 @app.get("/signup")
 async def register_user(request: Request):
 
-    if request.headers.get("referer") == "jorge":
-        return {"message": "Hello World"}
-
-    import model.connectdb as dbquery
-    import model.auth as auth
-
     # TODO: implementar um teste para confirmar que sempre são gerados IDs únicos
     try:
-        logging.info("starting db client")
-        spb = dbquery.init_client()
+        spb = dbquery.supabase
         uid = auth.gen_user()
 
-        logging.info("querying db")
         uid = auth.check_user_exists_and_make_unique(spb, uid, 0)
-
 
     except Exception as error:
        logging.error(f"Houve um error consultando a base {error}") 
@@ -86,9 +80,32 @@ async def check_auth(request: Request):
 # Esse endpoint pega o UID e a senha e checa para ver se eles estão corretos.
 # Adicionalmente, setta um cookie para lembrar o login do usuário e redireciona ele para a página inicial.
 @app.post("/api/auth")
-async def check_auth(request: Request):
-    return RedirectResponse("/", status_code=302)
+# https://stackoverflow.com/questions/61433295/fastapi-basicauth-with-cookies-redirect-problem
+async def check_auth(request: Request, uid: Annotated[int, Form()], password: Annotated[str, Form()], session_token: Annotated[str | None, Cookie()] = None):
+    spb = dbquery.supabase
+    current_pw = auth.get_user_pw(spb,uid)
+    correct_pw = auth.constant_time_compare_pw(password, current_pw)
+
+    if correct_pw:
+        rr = RedirectResponse("/", status_code=302)
+        session_token = auth.gen_st(spb, uid)
+        rr.set_cookie(key="session_token", value=session_token)
+        rr.set_cookie(key="uid", value=uid)
+        return rr
+
+    # TODO: implementar uma página de erro explicando para o usuário que ele deve usar um gerênciador de senhas, pois é impossível recuperar as senhas nesse site.
+    return RedirectResponse("https://www.techtarget.com/searchSecurity/definition/password-manager", status_code=302)
+
+
 
 @app.post("/api/signup")
 async def check_auth(uid: Annotated[int, Form()], password: Annotated[str, Form()]):
-    return RedirectResponse("/", status_code=302)
+    spb = dbquery.supabase
+    res = auth.set_user_pw(spb, uid, password)
+
+    if res:
+        rr = RedirectResponse("/", status_code=302) 
+        return rr
+
+    # Esse redirecionamento só vai acontecer se o usuário deliberadamente tentar configurar a senha de outro usuário. Então entregamos um easter egg para ele.
+    return RedirectResponse("https://youtu.be/2ILWn-YyzTQ", status_code=302)
