@@ -1,16 +1,22 @@
-Esse projeto usa as seguintes tecnologias:
+* Esse projeto usa as seguintes tecnologias:
 
-Backend: FastAPI (Python)
-Frontend: HTML + CSS (não usamos javascript, pois para esse projeto não é necessário.)
-Base de dados: PostgreSQL hosteado pelo Supabase.
+** Backend: FastAPI (Python)
+Escolhi FastAPI por ser suportado pelo Cloudflare Workers.
+** Frontend: HTML + CSS (não usamos javascript, pois para esse projeto não é necessário pelos motivos explicados no documento. Em resumo: segurança.)
+** Base de dados: PostgreSQL hosteado pelo Supabase.
+Pela limitação do Workers.
 
-O que caracteriza a arquitetura de MVC está em cada pasta:
+Javascript poderia ser utilizado na página de produtos para fazer as filtragens não onerarem o servidor, mas para essa demo isso não importa.
+
+* O que caracteriza a arquitetura de MVC está em cada pasta:
 
 A aruitetura de "MVC"" é encontrada nos seguintes arquivos (apesar de não estar separada por pasta, pois prejudicaria a manutenção)
 
-~Controller~: main.py (é aqui que serão recebidas as requisições dos clientes e as respostas dos views e models)
-~Models~: na pasta models você encontrará módulos que interagem diretamente com a DB e são chamados pelo ~Controller~
-~Views~: essa parte também está parcialmente na main.py pelo fato de ser mais fácil de dar manutenção (devido a forma como o FastAPI funciona). As visualizaçõe em si são renderizadas pela engine de templates Jinja2, que é chaamda pelo main.py
+- ~Controller~: main.py (é aqui que serão recebidas as requisições dos clientes e as respostas dos views e models)
+- ~Models~: na pasta models você encontrará módulos que interagem diretamente com a DB e são chamados pelo ~Controller~
+- ~Views~: essa parte também está parcialmente na main.py pelo fato de ser mais fácil de dar manutenção (devido a forma como o FastAPI funciona). As visualizaçõe em si são renderizadas pela engine de templates Jinja2, que é chaamda pelo main.py
 
 
 Não é exatamente MVC, mas eu tentei fazer o mais parecido possível.
+
+* OBS: por motivos de limitação de tempo, esse projeto não utiliza as boas práticas de segurança que eu gostaria de utilizar.
