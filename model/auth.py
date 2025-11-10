@@ -1,6 +1,7 @@
 import string
 import re
 import secrets
+import logging
 import model.connectdb as dbquery
 from dotenv import *
 
