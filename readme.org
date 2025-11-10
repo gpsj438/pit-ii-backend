@@ -20,3 +20,4 @@ A aruitetura de "MVC"" é encontrada nos seguintes arquivos (apesar de não esta
 Não é exatamente MVC, mas eu tentei fazer o mais parecido possível.
 
 * OBS: por motivos de limitação de tempo, esse projeto não utiliza as boas práticas de segurança que eu gostaria de utilizar.
+Assim como a usabilidade não é top de linha.

@@ -1,17 +1,14 @@
 import string
+import re
 import secrets
 import model.connectdb as dbquery
-
-CURRENT_CLIENT_TABLE = "cliente"
-CURRENT_UID_COLUMN = "ID_GERADO"
-# Em um ambiente real isso seria um hash, com salt e talvez pepper. Mas para essa demo eu não pretendo adicionar complexidade.
-CURRENT_PWD_COLUMN = "PW_HASH"
+from dotenv import *
 
 # literalmente um exemplo da documentação do secrets. https://docs.python.org/3/library/secrets.html#module-secrets
 def gen_user() -> int:
    alphabet = string.digits
    uid = ''.join(secrets.choice(alphabet) for i in range(10))
-   return int(uid) 
+   return int(uid)
 
 def check_user_exists_and_make_unique(spb, uid, count):
    res = is_existing_user(spb, uid)
@@ -69,4 +66,29 @@ def set_user_pw(spb, uid: int, pw: str):
         dbquery.insert(spb, CURRENT_CLIENT_TABLE, {CURRENT_UID_COLUMN: uid, CURRENT_PWD_COLUMN: pw})
         return True
     return False
+
+def set_st_for_user(spb, uid, st):
+   logging.info("attempting an update")
+   res = dbquery.update(spb, CURRENT_ST_TABLE, {CURRENT_ST_COLUMN: st}, CURRENT_ST_CST_COLUMN, uid)
+
+def create_st_for_user(spb, uid, st):
+   logging.info("attempting an insert")
+   res = dbquery.insert(spb, CURRENT_ST_TABLE, {CURRENT_ST_COLUMN: st, CURRENT_ST_CST_COLUMN: uid})
+
+def get_valid_st_for_user(spb, uid):
+   st_c = CURRENT_ST_COLUMN
+   res = dbquery.exists_in(spb, CURRENT_ST_TABLE, st_c , CURRENT_ST_CST_COLUMN, uid)
+   if len(res.data) == 0:
+       return None
+   current_st = res.data[0].get(st_c)
+
+   return current_st
+
+# https://stackoverflow.com/questions/1276764/stripping-everything-but-alphanumeric-chars-from-a-string-in-python
+def sanitize_st(st):
+    print(st)
+    pattern = re.compile('[\W_]+')
+    pattern.sub('', st)
+    print(st)
+    return st
 

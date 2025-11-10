@@ -1,12 +1,7 @@
 import os
 import logging
-from supabase import create_client, Client
-
-# https://supabase.com/docs/reference/python/initializing
-url: str = os.environ.get("SUPABASE_URL")
-key: str = os.environ.get("SUPABASE_KEY")
-logging.info("starting db client")
-supabase: Client = create_client(url, key)
+import dotenv
+from supabase import Client
 
 # equivale a um SELECT "algo", se você quiser um SELECT "algo" WHERE "outro", veja: exists_in
 def query_db(spb: Client, tablename: str, select: str):
@@ -51,3 +46,12 @@ def insert(spb: Client, tablename: str, what: dict):
     )
 
     return response
+
+# ex: spb, cliente, {"PW_HASH": "abc123"}, "ID_CLIENTE", "420"
+def update(spb, tablename: str, contents: dict, column: str, what):
+    response = (
+        spb.table(tablename)
+        .update(contents)
+        .eq(column , what)
+        .execute()
+    )

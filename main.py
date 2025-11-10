@@ -5,8 +5,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
 import logging
-import model.connectdb as dbquery
+import model.clientdb as dbquery
 import model.auth as auth
+import model.shop as shop
 
 # não pretendo instalar uma dependencia para algo que eu posso replicar em 3 linhas de python
 import dotenv
@@ -70,12 +71,26 @@ async def register_user(request: Request):
     return templates.TemplateResponse("pages/signup.html", context)
 
 @app.get("/orders")
-async def check_auth(request: Request):
-    return RedirectResponse("/", status_code=302)
+async def check_orders(request: Request, uid: Annotated[int, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+    context = {
+        "request": request
+    }
+
+
+    return templates.TemplateResponse("pages/orders.html", context)
 
 @app.get("/products")
-async def check_auth(request: Request):
-    return RedirectResponse("/", status_code=302)
+async def check_products(request: Request, uid: Annotated[int, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+    res = shop.get_products_list(dbquery.supabase)
+
+    if len(res.data) > 0:
+        request.renderdata=shop.parse_db_data_item(res.data)
+
+    context = {
+        "request": request
+    }
+
+    return templates.TemplateResponse("pages/products.html", context)
 
 # Esse endpoint pega o UID e a senha e checa para ver se eles estão corretos.
 # Adicionalmente, setta um cookie para lembrar o login do usuário e redireciona ele para a página inicial.
@@ -89,6 +104,7 @@ async def check_auth(request: Request, uid: Annotated[int, Form()], password: An
     if correct_pw:
         rr = RedirectResponse("/", status_code=302)
         session_token = auth.gen_st(spb, uid)
+        auth.set_st_for_user(spb, uid, session_token)
         rr.set_cookie(key="session_token", value=session_token)
         rr.set_cookie(key="uid", value=uid)
         return rr
@@ -111,6 +127,10 @@ async def sign_up_user(uid: Annotated[int, Form()], password: Annotated[str, For
 
     if res:
         rr = RedirectResponse("/", status_code=302) 
+        session_token = auth.gen_st(spb, uid)
+        auth.create_st_for_user(spb, uid, session_token)
+        rr.set_cookie(key="uid", value=uid)
+        rr.set_cookie(key="session_token", value=session_token)
         return rr
 
     # Esse redirecionamento só vai acontecer se o usuário deliberadamente tentar configurar a senha de outro usuário. Então entregamos um easter egg para ele.

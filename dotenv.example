@@ -2,3 +2,22 @@
 import os
 os.environ["SUPABASE_URL"]="https://nope.supabase.co"
 os.environ["SUPABASE_KEY"]="nope"
+
+CURRENT_CLIENT_TABLE = "cliente"
+CURRENT_UID_COLUMN = "ID_GERADO"
+# Em um ambiente real isso seria um hash, com salt e talvez pepper. Mas para essa demo eu não pretendo adicionar complexidade.
+CURRENT_PWD_COLUMN = "PW_HASH"
+
+CURRENT_ST_TABLE = "passkeys"
+CURRENT_ST_COLUMN = "WEBAUTHN_ID"
+CURRENT_ST_CST_COLUMN = "ID_CLIENTE"
+CURRENT_ST_ID_COLUMN = "id"
+
+CURRENT_ITM_TABLE = "itens"
+CURRENT_ITM_ID_COLUMN = "ID_ITEM"
+CURRENT_ITM_PRICE_COLUMN = "PRECO"
+
+CURRENT_ORDR_TABLE = "pedido"
+CURRENT_ORDR_ID_COLUMN = "ID_PEDIDO"
+CURRENT_ORDR_PRICE_COLUMN = "TOTAL"
+
