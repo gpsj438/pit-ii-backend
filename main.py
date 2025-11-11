@@ -139,3 +139,12 @@ async def sign_up_user(uid: Annotated[int, Form()], password: Annotated[str, For
 
     # Esse redirecionamento só vai acontecer se o usuário deliberadamente tentar configurar a senha de outro usuário. Então entregamos um easter egg para ele.
     return RedirectResponse("https://youtu.be/2ILWn-YyzTQ", status_code=302)
+
+# para a finalidade desse projeto, essa rota implementará a compra de apenas um item, ao invés de um "carrinho"
+@app.get("/buy/{id}")
+async def buy_item(id, uid: Annotated[int | str | None, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+    if len(uid) < 1:
+        return RedirectResponse("/auth", status_code=302)
+    spb = dbquery.supabase
+    shop.make_purchase(spb, uid, session_token, id)
+    return RedirectResponse("/orders", status_code=302)

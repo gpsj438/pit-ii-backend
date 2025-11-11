@@ -37,6 +37,7 @@ def join_in(spb: Client, basetable: str, select_columns: str):
 
     return response
 
+# ex: clientes {"pw_HASH": "012kdaso213"}
 def insert(spb: Client, tablename: str, what: dict):
 
     response = (
