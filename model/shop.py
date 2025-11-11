@@ -42,5 +42,31 @@ def make_purchase(spb, uid, st, productid):
     # Isso aqui provavelmente vai ter um problema de conversão de fuso horário
     current = strftime("%Y-%m-%d", gmtime())
 
+    # Insere o pedido na tabela de pedidos
     res = dbquery.insert(spb, CURRENT_ORDR_TABLE, {CURRENT_ORDR_CST_COLUMN: uid, CURRENT_ORDR_RCPT_COLUMN: rcpt, CURRENT_ORDR_METHOD_COLUMN: "Monero", CURRENT_ORDR_PRICE_COLUMN: price, CURRENT_ORDR_DATE_COLUMN: current, CURRENT_ORDR_STS_COLUMN: "completed",})
+
+    trans_id = res.data[0].get(CURRENT_ORDR_ID_COLUMN)
+
+    # faz o mesmo, mas pra o conteúdo (precisamos da resposta da anterior pra conseguir fazer isso)
+    # descontos de blackfriday provavelmente exigirão alterar o valor depois de CTNT_DISCOUNT pra uma variável global
+    # o mesmo para quantidade, que pode ser implementada com um form
+    res = dbquery.insert(spb, CURRENT_CTNT_TABLE, {CURRENT_CTNT_ID_ORDR: trans_id, CURRENT_CTNT_ID_ITEM: productid, CURRENT_CTNT_DISCOUNT: "0", CURRENT_CTNT_QTD: 1,})
+
+def get_orders(spb, uid):
+    query_result = dbquery.query_db(spb, CURRENT_ORDR_TABLE, "*")
+    return query_result
+
+def parse_db_data_order(data: list):
+    parsed = []
+    for item in data:
+        temp = {}
+        temp['id'] = item.get(CURRENT_ORDR_ID_COLUMN)
+        temp['receipt'] = item.get(CURRENT_ORDR_RCPT_COLUMN)
+        temp['price'] = item.get(CURRENT_ORDR_PRICE_COLUMN )
+        temp['payment'] = item.get(CURRENT_ORDR_METHOD_COLUMN)
+        temp['date'] = item.get(CURRENT_ORDR_DATE_COLUMN)
+        temp['status'] = item.get(CURRENT_ORDR_STS_COLUMN)
+        parsed.append(temp)
+    return parsed
+
 

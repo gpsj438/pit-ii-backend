@@ -73,6 +73,10 @@ async def register_user(request: Request):
 @app.get("/orders")
 async def check_orders(request: Request, uid: Annotated[int | str |  None, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
 
+    res = shop.get_orders(dbquery.supabase, uid)
+    if len(res.data) > 0:
+        request.renderdata=shop.parse_db_data_order(res.data)
+
     request.uid = uid
     context = {
         "request": request
