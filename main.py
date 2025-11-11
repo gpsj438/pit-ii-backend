@@ -72,6 +72,8 @@ async def register_user(request: Request):
 
 @app.get("/orders")
 async def check_orders(request: Request, uid: Annotated[int | str |  None, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+
+    request.uid = uid
     context = {
         "request": request
     }
@@ -85,6 +87,8 @@ async def check_products(request: Request, uid: Annotated[int | str | None, Cook
 
     if len(res.data) > 0:
         request.renderdata=shop.parse_db_data_item(res.data)
+
+    request.uid = uid
 
     context = {
         "request": request
