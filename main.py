@@ -71,7 +71,7 @@ async def register_user(request: Request):
     return templates.TemplateResponse("pages/signup.html", context)
 
 @app.get("/orders")
-async def check_orders(request: Request, uid: Annotated[int, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+async def check_orders(request: Request, uid: Annotated[int | str |  None, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
     context = {
         "request": request
     }
@@ -80,7 +80,7 @@ async def check_orders(request: Request, uid: Annotated[int, Cookie()], session_
     return templates.TemplateResponse("pages/orders.html", context)
 
 @app.get("/products")
-async def check_products(request: Request, uid: Annotated[int, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+async def check_products(request: Request, uid: Annotated[int | str | None, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
     res = shop.get_products_list(dbquery.supabase)
 
     if len(res.data) > 0:
