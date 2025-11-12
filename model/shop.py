@@ -53,7 +53,7 @@ def make_purchase(spb, uid, st, productid):
     res = dbquery.insert(spb, CURRENT_CTNT_TABLE, {CURRENT_CTNT_ID_ORDR: trans_id, CURRENT_CTNT_ID_ITEM: productid, CURRENT_CTNT_DISCOUNT: "0", CURRENT_CTNT_QTD: 1,})
 
 def get_orders(spb, uid):
-    query_result = dbquery.query_db(spb, CURRENT_ORDR_TABLE, "*")
+    query_result = dbquery.exists_in(spb, CURRENT_ORDR_TABLE, "*", CURRENT_ORDR_CST_COLUMN, uid)
     return query_result
 
 def parse_db_data_order(data: list):
@@ -69,4 +69,6 @@ def parse_db_data_order(data: list):
         parsed.append(temp)
     return parsed
 
-
+def edit_product_price(spb, pid, newprice):
+    res = dbquery.update(spb, CURRENT_ITM_TABLE, {CURRENT_ITM_PRICE_COLUMN: newprice}, CURRENT_ITM_ID_COLUMN, pid)
+    return res
