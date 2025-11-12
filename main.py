@@ -92,7 +92,7 @@ async def check_products(request: Request, uid: Annotated[int | str | None, Cook
     if len(res.data) > 0:
         request.renderdata=shop.parse_db_data_item(res.data)
 
-    request.uid = uid
+    request.uid = str(uid)
 
     context = {
         "request": request
@@ -151,4 +151,11 @@ async def buy_item(id, uid: Annotated[int | str | None, Cookie()], session_token
         return RedirectResponse("/auth", status_code=302)
     spb = dbquery.supabase
     shop.make_purchase(spb, uid, session_token, id)
+    return RedirectResponse("/orders", status_code=302)
+
+@app.post("/edit")
+# TODO: esse aqui é mais um exemplo de algo que teria que implementar validação de token, mas não será feito para este app
+async def edit_product(request: Request, productnewprice: Annotated[int, Form()], productid: Annotated[str, Form()], uid: Annotated[str | None, Cookie()] = None, session_token: Annotated[str | None, Cookie()] = None):
+    if uid == "557370":
+        res = shop.edit_product_price(dbquery.supabase, productid, productnewprice)
     return RedirectResponse("/orders", status_code=302)
