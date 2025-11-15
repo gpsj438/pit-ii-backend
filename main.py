@@ -73,7 +73,7 @@ async def register_user(request: Request):
 @app.get("/orders")
 async def check_orders(request: Request, uid: Annotated[int | str |  None, Cookie()] = None, session_token: Annotated[str | None, Cookie()] = None):
 
-    if uid is None:
+    if uid is None or len(uid) == 0:
         rr = RedirectResponse("/auth", status_code=302)
         return rr
 
