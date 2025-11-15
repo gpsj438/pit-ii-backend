@@ -71,7 +71,11 @@ async def register_user(request: Request):
     return templates.TemplateResponse("pages/signup.html", context)
 
 @app.get("/orders")
-async def check_orders(request: Request, uid: Annotated[int | str |  None, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+async def check_orders(request: Request, uid: Annotated[int | str |  None, Cookie()] = None, session_token: Annotated[str | None, Cookie()] = None):
+
+    if uid is None:
+        rr = RedirectResponse("/auth", status_code=302)
+        return rr
 
     res = shop.get_orders(dbquery.supabase, uid)
     if len(res.data) > 0:
@@ -86,13 +90,14 @@ async def check_orders(request: Request, uid: Annotated[int | str |  None, Cooki
     return templates.TemplateResponse("pages/orders.html", context)
 
 @app.get("/products")
-async def check_products(request: Request, uid: Annotated[int | str | None, Cookie()], session_token: Annotated[str | None, Cookie()] = None):
+async def check_products(request: Request, uid: Annotated[int | str | None, Cookie()] = None, session_token: Annotated[str | None, Cookie()] = None):
     res = shop.get_products_list(dbquery.supabase)
 
     if len(res.data) > 0:
         request.renderdata=shop.parse_db_data_item(res.data)
 
-    request.uid = str(uid)
+    if uid:
+        request.uid = str(uid)
 
     context = {
         "request": request
@@ -159,3 +164,10 @@ async def edit_product(request: Request, productnewprice: Annotated[int, Form()]
     if uid == "557370":
         res = shop.edit_product_price(dbquery.supabase, productid, productnewprice)
     return RedirectResponse("/orders", status_code=302)
+
+@app.get("/privacy")
+async def privacy():
+    return RedirectResponse("/about")
+@app.get("/terms")
+async def terms():
+    return RedirectResponse("/about")
