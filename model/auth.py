@@ -88,8 +88,15 @@ def get_valid_st_for_user(spb, uid):
 # https://stackoverflow.com/questions/1276764/stripping-everything-but-alphanumeric-chars-from-a-string-in-python
 def sanitize_st(st):
     print(st)
-    pattern = re.compile('[\W_]+')
+    pattern = re.compile(r"[\W]+")
     pattern.sub('', st)
+    print(st)
+    return st
+
+def sanitize_uid(st):
+    print(st)
+    pattern = re.compile(r"[\D]+")
+    st = pattern.sub('', st)
     print(st)
     return st
 

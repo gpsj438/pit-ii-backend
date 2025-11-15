@@ -109,7 +109,15 @@ async def check_products(request: Request, uid: Annotated[int | str | None, Cook
 # Adicionalmente, setta um cookie para lembrar o login do usuário e redireciona ele para a página inicial.
 @app.post("/api/auth")
 # https://stackoverflow.com/questions/61433295/fastapi-basicauth-with-cookies-redirect-problem
-async def check_auth(request: Request, uid: Annotated[int, Form()], password: Annotated[str, Form()], session_token: Annotated[str | None, Cookie()] = None):
+async def check_auth(request: Request, uid: Annotated[int | str, Form()], password: Annotated[str, Form()], session_token: Annotated[str | None, Cookie()] = None):
+    bad = RedirectResponse("/signup", status_code=302)
+
+    uid = auth.sanitize_uid(uid)
+    if len(uid) == 0:
+        return bad
+
+    uid = int(uid)
+
     spb = dbquery.supabase
     current_pw = auth.get_user_pw(spb,uid)
     correct_pw = auth.constant_time_compare_pw(password, current_pw)
